@@ -3,95 +3,115 @@ import SectionHeading from "./SectionHeading.astro";
 import { getLangFromUrl, useContent } from "@i18n/utils";
 
 const lang = getLangFromUrl(Astro.url);
-const { projects } = useContent(lang);
+const { projects, ids } = useContent(lang);
+
+// Lista plana para el bento grid; cada tarjeta conserva su grupo para filtrar
+const items = projects.groups.flatMap((group) =>
+  group.items.map((project) => ({
+    ...project,
+    group: group.id,
+    featured: "featured" in project && project.featured === true,
+  })),
+);
+
+const tabs = [
+  { id: "all", label: projects.all, count: items.length },
+  ...projects.groups.map((g) => ({ id: g.id, label: g.tab, count: g.items.length })),
+];
 ---
 
-<section id="projects" class="mx-auto max-w-page px-5 py-24 md:px-8 md:py-32">
+<section id={ids.projects} data-projects class="mx-auto max-w-page px-5 py-14 md:px-8 md:py-20">
   <SectionHeading index="03" title={projects.title} intro={projects.intro} />
 
   <div
     role="tablist"
-    aria-label={projects.title}
+    aria-label={projects.filterLabel}
     class="tablist -mx-5 mb-10 flex gap-1 overflow-x-auto border-b border-line px-5 md:mx-0 md:px-0"
     data-reveal
   >
     {
-      projects.groups.map((group, i) => (
+      tabs.map((tab, i) => (
         <button
           type="button"
           role="tab"
-          id={`tab-${group.id}`}
-          aria-controls={`panel-${group.id}`}
+          id={`tab-${tab.id}`}
+          data-filter={tab.id}
+          aria-controls="projects-panel"
           aria-selected={i === 0 ? "true" : "false"}
           tabindex={i === 0 ? 0 : -1}
           class="tab relative shrink-0 whitespace-nowrap px-4 pb-3 pt-1 text-sm text-muted transition-colors hover:text-fg"
         >
-          {group.tab}
-          <span class="ml-1.5 font-mono text-xs text-muted/70">{group.items.length}</span>
+          {tab.label}
+          <span class="ml-1.5 font-mono text-xs text-muted/70">({tab.count})</span>
         </button>
       ))
     }
   </div>
 
-  {
-    projects.groups.map((group, i) => (
-      <div
-        role="tabpanel"
-        id={`panel-${group.id}`}
-        aria-labelledby={`tab-${group.id}`}
-        class="panel"
-        data-active={i === 0 ? "true" : "false"}
-      >
-        <div class="mb-8 max-w-3xl">
-          {group.period && (
-            <p class="mb-1 flex flex-wrap items-baseline gap-x-3">
-              <span class="font-medium">{group.company}</span>
-              <span class="font-mono text-xs text-accent">{group.period}</span>
-            </p>
-          )}
-          <p class="text-muted">{group.note}</p>
-        </div>
-        <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {group.items.map((project, j) => {
-            const Tag = "href" in project ? "a" : "div";
-            const linkProps =
-              "href" in project ? { href: project.href, target: "_blank", rel: "noopener noreferrer" } : {};
-            return (
-              <li class="card-wrap" style={`--i:${j}`}>
-                <Tag
-                  {...linkProps}
-                  class="card group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface p-6 transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-fg/25 md:p-7"
-                >
-                  <div class="mb-8 flex items-start justify-between">
-                    <span class="font-mono text-xs text-muted">{String(j + 1).padStart(2, "0")}</span>
-                    {"href" in project && (
-                      <span class="font-mono text-xs text-accent opacity-80 transition-opacity group-hover:opacity-100">
-                        {projects.source} ↗
-                      </span>
-                    )}
-                  </div>
-                  <h3 class="text-xl font-semibold tracking-tight">{project.title}</h3>
-                  <dl class="mt-4 flex-1 space-y-4 text-sm leading-relaxed">
-                    <div>
-                      <dt class="font-mono text-[11px] uppercase tracking-wider text-muted/80">{projects.problem}</dt>
-                      <dd class="mt-1 text-muted">{project.problem}</dd>
-                    </div>
-                    <div>
-                      <dt class="font-mono text-[11px] uppercase tracking-wider text-accent">{projects.solution}</dt>
-                      <dd class="mt-1 text-fg/90">{project.solution}</dd>
-                    </div>
-                  </dl>
-                  <p class="mt-6 border-t border-line pt-4 font-mono text-xs text-muted/80">
-                    {project.stack.join(" · ")}
-                  </p>
-                </Tag>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-    ))
-  }
+  <div role="tabpanel" id="projects-panel" aria-labelledby="tab-all" class="panel">
+    <ul class="grid gap-4 md:grid-cols-2 md:gap-5 md:[grid-auto-flow:dense]">
+      {
+        items.map((project, i) => (
+          <li class:list={["card-wrap", project.featured && "md:col-span-2"]} data-group={project.group} style={`--i:${i % 6}`}>
+            <article
+              class:list={[
+                "card group relative flex h-full flex-col overflow-hidden rounded-2xl border bg-surface transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-fg/25",
+                project.featured ? "featured border-accent/30 p-7 md:p-9" : "border-line p-6 md:p-7",
+              ]}
+            >
+              {(project.featured || "href" in project) && (
+                <header class="mb-5 flex flex-wrap items-center justify-between gap-2">
+                  {project.featured ? (
+                    <span class="rounded-full bg-accent/10 px-2.5 py-0.5 font-mono text-xs text-accent">
+                      {projects.featured}
+                    </span>
+                  ) : (
+                    <span />
+                  )}
+                  {"href" in project && (
+                    <a
+                      href={project.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="font-mono text-xs text-accent underline-offset-4 hover:underline focus-visible:underline"
+                    >
+                      {projects.source} ↗
+                    </a>
+                  )}
+                </header>
+              )}
+
+              <h3 class:list={["font-semibold tracking-tight", project.featured ? "text-2xl md:text-3xl" : "text-xl"]}>
+                {project.title}
+              </h3>
+
+              <dl
+                class:list={[
+                  "flex-1 text-sm leading-relaxed",
+                  project.featured ? "mt-6 grid gap-6 md:grid-cols-2 md:gap-10 md:text-base" : "mt-4 space-y-4",
+                ]}
+              >
+                <div class="border-l-2 border-muted/40 pl-3">
+                  <dt class="font-mono text-[11px] uppercase tracking-wider text-muted/80">{projects.problem}</dt>
+                  <dd class="mt-1 text-muted">{project.problem}</dd>
+                </div>
+                <div class="border-l-2 border-accent pl-3">
+                  <dt class="font-mono text-[11px] uppercase tracking-wider text-accent">{projects.solution}</dt>
+                  <dd class="mt-1 text-fg/90">{project.solution}</dd>
+                </div>
+              </dl>
+
+              <ul class="mt-6 flex flex-wrap gap-2 border-t border-line pt-4">
+                {project.stack.map((s) => (
+                  <li class="rounded-full border border-line px-2.5 py-0.5 font-mono text-xs text-muted">{s}</li>
+                ))}
+              </ul>
+            </article>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
 </section>
 
 <style>
@@ -114,15 +134,20 @@ const { projects } = useContent(lang);
     transform: scaleX(1);
   }
 
-  /* Sin JS se ven todos los grupos seguidos */
-  :global(.js) .panel[data-active="false"] {
+  /* Sin JS no hay filtros: se ven todas las tarjetas */
+  :global(html:not(.js)) .tablist {
     display: none;
   }
-  :global(html:not(.js)) .panel + .panel {
-    margin-top: 4rem;
+  .card-wrap[hidden] {
+    display: none;
   }
 
-  .panel[data-active="true"] .card-wrap {
+  /* Destacadas: acento de fondo sutil */
+  .card.featured {
+    background-image: linear-gradient(135deg, rgb(var(--accent) / 0.07), transparent 55%);
+  }
+
+  .card-wrap:not([hidden]) {
     animation: card-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
     animation-delay: calc(var(--i) * 50ms);
   }
@@ -133,7 +158,7 @@ const { projects } = useContent(lang);
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .panel[data-active="true"] .card-wrap {
+    .card-wrap:not([hidden]) {
       animation: none;
     }
   }
@@ -159,29 +184,64 @@ const { projects } = useContent(lang);
 </style>
 
 <script>
-  const tabs = [...document.querySelectorAll<HTMLButtonElement>("#projects [role=tab]")];
-  const select = (tab: HTMLButtonElement) => {
+  // El id de la sección cambia con el idioma; el atributo data-projects no
+  const root = document.querySelector<HTMLElement>("[data-projects]")!;
+  const tabs = [...root.querySelectorAll<HTMLButtonElement>("[role=tab]")];
+  const panel = root.querySelector<HTMLElement>("[role=tabpanel]")!;
+  const cards = [...root.querySelectorAll<HTMLElement>(".card-wrap")];
+  const valid = tabs.map((t) => t.dataset.filter!);
+
+  const select = (filter: string, { focus = false, updateUrl = true } = {}) => {
+    if (!valid.includes(filter)) filter = "all";
     for (const t of tabs) {
-      const active = t === tab;
+      const active = t.dataset.filter === filter;
       t.setAttribute("aria-selected", String(active));
       t.tabIndex = active ? 0 : -1;
-      document.getElementById(t.getAttribute("aria-controls")!)!.dataset.active = String(active);
+      if (active) {
+        panel.setAttribute("aria-labelledby", t.id);
+        t.scrollIntoView({ block: "nearest", inline: "nearest" });
+        if (focus) t.focus();
+      }
     }
-    tab.scrollIntoView({ block: "nearest", inline: "nearest" });
+    let n = 0;
+    for (const c of cards) {
+      const show = filter === "all" || c.dataset.group === filter;
+      c.hidden = !show;
+      if (show) c.style.setProperty("--i", String(n++ % 6));
+    }
+    if (updateUrl) history.replaceState(null, "", `#${root.id}?filter=${filter}`);
   };
+
+  // Lee `#<seccion>?filter=<id>`; devuelve null si el hash no apunta a esta sección
+  const filterFromHash = () => {
+    const [id, query = ""] = decodeURIComponent(location.hash.slice(1)).split("?");
+    if (id !== root.id) return null;
+    return new URLSearchParams(query).get("filter");
+  };
+
+  const applyHash = (scroll: boolean) => {
+    const filter = filterFromHash();
+    if (filter === null) return;
+    select(filter, { updateUrl: false });
+    if (scroll) root.scrollIntoView();
+  };
+
   tabs.forEach((tab, i) => {
-    tab.addEventListener("click", () => select(tab));
+    tab.addEventListener("click", () => select(tab.dataset.filter!));
     // Navegación con flechas entre pestañas
     tab.addEventListener("keydown", (e) => {
       const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
       if (!step) return;
-      const next = tabs[(i + step + tabs.length) % tabs.length];
-      next.focus();
-      select(next);
+      e.preventDefault();
+      select(tabs[(i + step + tabs.length) % tabs.length].dataset.filter!, { focus: true });
     });
   });
 
-  document.querySelectorAll<HTMLElement>("#projects .card").forEach((card) => {
+  window.addEventListener("hashchange", () => applyHash(true));
+  applyHash(true);
+
+  cards.forEach((wrap) => {
+    const card = wrap.querySelector<HTMLElement>(".card")!;
     card.addEventListener("pointermove", (e) => {
       const r = card.getBoundingClientRect();
       card.style.setProperty("--mx", `${e.clientX - r.left}px`);

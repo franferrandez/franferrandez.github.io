@@ -1,0 +1,164 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Añadir `vitest` y `fast-check` como `devDependencies` con versiones exactas, y el script `\"test\": \"vitest --run\"` en `package.json`": [
+      {
+        "executionId": "cd4a8ed1-696e-4e4e-b2d2-729bb339d151",
+        "chatSessionId": "sess_deb28627-9dc2-47c2-9ad6-2b42cad10c7f",
+        "timestamp": 1796573921569
+      },
+      {
+        "executionId": "cd4a8ed1-696e-4e4e-b2d2-729bb339d151",
+        "chatSessionId": "sess_deb28627-9dc2-47c2-9ad6-2b42cad10c7f",
+        "timestamp": 1796573927874
+      },
+      {
+        "executionId": "cd4a8ed1-696e-4e4e-b2d2-729bb339d151",
+        "chatSessionId": "sess_deb28627-9dc2-47c2-9ad6-2b42cad10c7f",
+        "timestamp": 1796574188422
+      }
+    ],
+    "2.1 Reescribir la clave `about` en `src/i18n/ui.ts` para `es` y `en`": [
+      {
+        "executionId": "cd4a8ed1-696e-4e4e-b2d2-729bb339d151",
+        "chatSessionId": "sess_deb28627-9dc2-47c2-9ad6-2b42cad10c7f",
+        "timestamp": 1796573921767
+      },
+      {
+        "executionId": "cd4a8ed1-696e-4e4e-b2d2-729bb339d151",
+        "chatSessionId": "sess_deb28627-9dc2-47c2-9ad6-2b42cad10c7f",
+        "timestamp": 1796574192917
+      },
+      {
+        "executionId": "cd4a8ed1-696e-4e4e-b2d2-729bb339d151",
+        "chatSessionId": "sess_deb28627-9dc2-47c2-9ad6-2b42cad10c7f",
+        "timestamp": 1796574464737
+      }
+    ],
+    "3.1 Crear `src/lib/inspector.ts` con tipos y funciones de lógica": [
+      {
+        "executionId": "cd4a8ed1-696e-4e4e-b2d2-729bb339d151",
+        "chatSessionId": "sess_deb28627-9dc2-47c2-9ad6-2b42cad10c7f",
+        "timestamp": 1796573922021
+      },
+      {
+        "executionId": "cd4a8ed1-696e-4e4e-b2d2-729bb339d151",
+        "chatSessionId": "sess_deb28627-9dc2-47c2-9ad6-2b42cad10c7f",
+        "timestamp": 1796574193188
+      },
+      {
+        "executionId": "cd4a8ed1-696e-4e4e-b2d2-729bb339d151",
+        "chatSessionId": "sess_deb28627-9dc2-47c2-9ad6-2b42cad10c7f",
+        "timestamp": 1796574465086
+      }
+    ],
+    "3.2 Añadir tokenizado y renderizado al mismo archivo": [
+      {
+        "executionId": "cd4a8ed1-696e-4e4e-b2d2-729bb339d151",
+        "chatSessionId": "sess_deb28627-9dc2-47c2-9ad6-2b42cad10c7f",
+        "timestamp": 1796573922270
+      },
+      {
+        "executionId": "cd4a8ed1-696e-4e4e-b2d2-729bb339d151",
+        "chatSessionId": "sess_deb28627-9dc2-47c2-9ad6-2b42cad10c7f",
+        "timestamp": 1796574466873
+      },
+      {
+        "executionId": "cd4a8ed1-696e-4e4e-b2d2-729bb339d151",
+        "chatSessionId": "sess_deb28627-9dc2-47c2-9ad6-2b42cad10c7f",
+        "timestamp": 1796574544723
+      }
+    ],
+    "4. Checkpoint - Verificar helpers y diccionario": [
+      {
+        "executionId": "cd4a8ed1-696e-4e4e-b2d2-729bb339d151",
+        "chatSessionId": "sess_deb28627-9dc2-47c2-9ad6-2b42cad10c7f",
+        "timestamp": 1796573922702
+      },
+      {
+        "executionId": "cd4a8ed1-696e-4e4e-b2d2-729bb339d151",
+        "chatSessionId": "sess_deb28627-9dc2-47c2-9ad6-2b42cad10c7f",
+        "timestamp": 1796574547117
+      },
+      {
+        "executionId": "cd4a8ed1-696e-4e4e-b2d2-729bb339d151",
+        "chatSessionId": "sess_deb28627-9dc2-47c2-9ad6-2b42cad10c7f",
+        "timestamp": 1796574614802
+      }
+    ],
+    "5.1 Reescribir el frontmatter, la rejilla, los párrafos y el Panel_Automatización": [
+      {
+        "executionId": "cd4a8ed1-696e-4e4e-b2d2-729bb339d151",
+        "chatSessionId": "sess_deb28627-9dc2-47c2-9ad6-2b42cad10c7f",
+        "timestamp": 1796573922959
+      },
+      {
+        "executionId": "cd4a8ed1-696e-4e4e-b2d2-729bb339d151",
+        "chatSessionId": "sess_deb28627-9dc2-47c2-9ad6-2b42cad10c7f",
+        "timestamp": 1796574616759
+      },
+      {
+        "executionId": "cd4a8ed1-696e-4e4e-b2d2-729bb339d151",
+        "chatSessionId": "sess_deb28627-9dc2-47c2-9ad6-2b42cad10c7f",
+        "timestamp": 1796574678345
+      }
+    ],
+    "5.2 Añadir el marcado del Visor en `About.astro`": [
+      {
+        "executionId": "cd4a8ed1-696e-4e4e-b2d2-729bb339d151",
+        "chatSessionId": "sess_deb28627-9dc2-47c2-9ad6-2b42cad10c7f",
+        "timestamp": 1796573923251
+      },
+      {
+        "executionId": "cd4a8ed1-696e-4e4e-b2d2-729bb339d151",
+        "chatSessionId": "sess_deb28627-9dc2-47c2-9ad6-2b42cad10c7f",
+        "timestamp": 1796574680375
+      },
+      {
+        "executionId": "cd4a8ed1-696e-4e4e-b2d2-729bb339d151",
+        "chatSessionId": "sess_deb28627-9dc2-47c2-9ad6-2b42cad10c7f",
+        "timestamp": 1796574854356
+      }
+    ],
+    "5.3 Añadir el script cliente en `About.astro`": [
+      {
+        "executionId": "cd4a8ed1-696e-4e4e-b2d2-729bb339d151",
+        "chatSessionId": "sess_deb28627-9dc2-47c2-9ad6-2b42cad10c7f",
+        "timestamp": 1796573923511
+      },
+      {
+        "executionId": "cd4a8ed1-696e-4e4e-b2d2-729bb339d151",
+        "chatSessionId": "sess_deb28627-9dc2-47c2-9ad6-2b42cad10c7f",
+        "timestamp": 1796574857987
+      }
+    ],
+    "6. Checkpoint final - Verificar build y tipos": [
+      {
+        "executionId": "cd4a8ed1-696e-4e4e-b2d2-729bb339d151",
+        "chatSessionId": "sess_deb28627-9dc2-47c2-9ad6-2b42cad10c7f",
+        "timestamp": 1796573923698
+      }
+    ],
+    "1. Preparar el entorno de pruebas": [
+      {
+        "executionId": "cd4a8ed1-696e-4e4e-b2d2-729bb339d151",
+        "chatSessionId": "sess_deb28627-9dc2-47c2-9ad6-2b42cad10c7f",
+        "timestamp": 1796574188711
+      }
+    ],
+    "2. Modelo de datos i18n": [
+      {
+        "executionId": "cd4a8ed1-696e-4e4e-b2d2-729bb339d151",
+        "chatSessionId": "sess_deb28627-9dc2-47c2-9ad6-2b42cad10c7f",
+        "timestamp": 1796574464859
+      }
+    ],
+    "3. Helpers puros en `src/lib/inspector.ts`": [
+      {
+        "executionId": "cd4a8ed1-696e-4e4e-b2d2-729bb339d151",
+        "chatSessionId": "sess_deb28627-9dc2-47c2-9ad6-2b42cad10c7f",
+        "timestamp": 1796574544923
+      }
+    ]
+  }
+}

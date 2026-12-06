@@ -4,12 +4,12 @@ import { getLangFromUrl, useContent } from "@i18n/utils";
 import { profile } from "@i18n/ui";
 
 const lang = getLangFromUrl(Astro.url);
-const { contact } = useContent(lang);
+const { contact, ids } = useContent(lang);
 ---
 
-<section id="contact" class="relative isolate overflow-hidden border-t border-line">
+<section id={ids.contact} class="relative isolate overflow-hidden border-t border-line">
   <div class="contact-glow pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-full" aria-hidden="true"></div>
-  <div class="mx-auto max-w-page px-5 py-28 text-center md:px-8 md:py-40">
+  <div class="mx-auto max-w-page px-5 py-20 text-center md:px-8 md:py-28">
     <p class="mb-4 font-mono text-sm text-accent" data-reveal>05</p>
     <h2 class="text-[clamp(2.75rem,8vw,6rem)] font-bold leading-none tracking-[-0.04em]" data-reveal>
       {contact.title}

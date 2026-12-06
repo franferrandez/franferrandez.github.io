@@ -1,0 +1,402 @@
+{
+  "pbtResults": {
+    "2.4 Write property test de paridad es/en": {
+      "status": "passed",
+      "lastRunTimestamp": 1796578126960
+    },
+    "2.3 Write property test de Context_Text no vacío": {
+      "status": "passed",
+      "lastRunTimestamp": 1796578135276
+    },
+    "2.5 Write property test de ausencia de etiquetas de nivel": {
+      "status": "passed",
+      "lastRunTimestamp": 1796578143922
+    },
+    "2.2 Write property test de estructura completa": {
+      "status": "passed",
+      "lastRunTimestamp": 1796578152275
+    },
+    "4.3 Write property test de clases del pill según Core_Flag": {
+      "status": "passed",
+      "lastRunTimestamp": 1796578356263
+    },
+    "4.6 Write property test de pills por capa": {
+      "status": "passed",
+      "lastRunTimestamp": 1796578357811
+    },
+    "4.5 Write property test del idioma del contexto": {
+      "status": "passed",
+      "lastRunTimestamp": 1796578372047
+    }
+  },
+  "executionHistory": {
+    "1.1 Definir `--core` en `src/layouts/Layout.astro` junto a `--accent`": [
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796577963082
+      },
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796577976136
+      },
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578043794
+      }
+    ],
+    "1.2 Exponer `core: token('core')` en `tailwind.config.mjs`": [
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796577963139
+      },
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796577976636
+      },
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578043938
+      }
+    ],
+    "2.1 Actualizar tipos y datos en `src/i18n/ui.ts`": [
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796577963274
+      },
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796577977625
+      },
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578044172
+      }
+    ],
+    "3. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796577963356
+      },
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578213957
+      },
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578226837
+      }
+    ],
+    "4.1 Extraer helpers puros de marcado (`pillClasses(core)`, `tipId(l, t)`)": [
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796577963432
+      },
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578050360
+      },
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578081845
+      }
+    ],
+    "4.2 Reescribir `src/components/Stack.astro`": [
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796577963502
+      },
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578228774
+      },
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578280139
+      }
+    ],
+    "5.1 Eliminar usos restantes de `skills`, `stack.levels`, `stack.groups` y Legacy_Level_Labels en `src/` y pruebas": [
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796577963581
+      },
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578383172
+      },
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578423125
+      }
+    ],
+    "5.2 Ejecutar `astro check`, `astro build`, `eslint` y `vitest --run` y corregir errores": [
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796577963648
+      },
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578426459
+      },
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578517753
+      }
+    ],
+    "6. Final checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796577963718
+      },
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578519836
+      },
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578534872
+      }
+    ],
+    "1. Añadir el Core_Token al tema": [
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578044046
+      }
+    ],
+    "2. Modelar y poblar los datos i18n": [
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578044252
+      }
+    ],
+    "1.3 Write unit tests del token y del contraste": [
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578050206
+      },
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578091662
+      },
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578167061
+      }
+    ],
+    "2.2 Write property test de estructura completa": [
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578061284
+      },
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578091822
+      },
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578168055
+      }
+    ],
+    "2.3 Write property test de Context_Text no vacío": [
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578061386
+      },
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578091941
+      },
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578168905
+      }
+    ],
+    "2.4 Write property test de paridad es/en": [
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578061586
+      },
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578092031
+      },
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578169538
+      }
+    ],
+    "2.5 Write property test de ausencia de etiquetas de nivel": [
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578061668
+      },
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578092145
+      },
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578170148
+      }
+    ],
+    "2.6 Write unit tests de textos de banner y leyenda": [
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578061751
+      },
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578170952
+      },
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578213786
+      }
+    ],
+    "4.3 Write property test de clases del pill según Core_Flag": [
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578061844
+      },
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578280438
+      },
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578382387
+      }
+    ],
+    "4.4 Write property test de accesibilidad del pill y tooltip": [
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578061962
+      },
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578280675
+      },
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578382548
+      }
+    ],
+    "4.5 Write property test del idioma del contexto": [
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578062097
+      },
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578280790
+      },
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578382813
+      }
+    ],
+    "4.6 Write property test de pills por capa": [
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578062217
+      },
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578280927
+      },
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578382936
+      }
+    ],
+    "4.7 Write unit tests de `Stack.astro`": [
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578062332
+      },
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578281090
+      },
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578383065
+      }
+    ],
+    "4. Reescribir la sección Stack": [
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578280278
+      }
+    ],
+    "5. Limpieza y verificación final": [
+      {
+        "executionId": "3d19e745-3120-43b3-9524-b9216189949c",
+        "chatSessionId": "sess_8a7cdd3e-92d0-4e01-b831-052948539eb0",
+        "timestamp": 1796578517875
+      }
+    ]
+  }
+}

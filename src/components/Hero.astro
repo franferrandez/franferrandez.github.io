@@ -1,10 +1,11 @@
 ---
 import { Icon } from "astro-icon/components";
+import HeroPipeline from "./HeroPipeline.astro";
 import { getLangFromUrl, useContent } from "@i18n/utils";
 import { profile } from "@i18n/ui";
 
 const lang = getLangFromUrl(Astro.url);
-const { hero } = useContent(lang);
+const { hero, ids } = useContent(lang);
 const [first, ...rest] = profile.name.split(" ");
 const lines = [first, rest.join(" ")];
 ---
@@ -13,65 +14,67 @@ const lines = [first, rest.join(" ")];
   <div class="hero-grid pointer-events-none absolute inset-0 -z-10" aria-hidden="true"></div>
   <div class="hero-glow pointer-events-none absolute -z-10" aria-hidden="true"></div>
 
-  <div class="mx-auto flex min-h-[100svh] max-w-page flex-col justify-center px-5 pb-20 pt-28 md:px-8">
-    <p class="mb-6 font-mono text-xs uppercase tracking-[0.2em] text-muted md:text-sm" data-reveal data-after-type="start">
-      {hero.eyebrow}
-    </p>
+  <div
+    class="mx-auto grid max-w-page items-center gap-14 px-5 pb-16 pt-28 md:px-8 lg:min-h-[100svh] lg:grid-cols-12 lg:gap-10 lg:pb-12"
+  >
+    <div class="lg:col-span-7">
+      <p
+        class="inline-flex items-center gap-2.5 rounded-full border border-fg/15 bg-surface/70 px-3.5 py-1.5 font-mono text-xs text-fg backdrop-blur"
+        data-reveal
+        data-after-type="start"
+      >
+        <span class="relative flex h-2 w-2" aria-hidden="true">
+          <span class="absolute inline-flex h-full w-full animate-pulse rounded-full bg-emerald-600/60 motion-reduce:animate-none dark:bg-emerald-400/60"></span>
+          <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-600 dark:bg-emerald-400"></span>
+        </span>
+        {hero.badge}
+      </p>
 
-    <h1
-      id="hero-name"
-      class="text-[clamp(3rem,11vw,8.5rem)] font-bold leading-[0.9] tracking-[-0.04em]"
-      aria-label={profile.name}
-    >
-      {
-        lines.map((line, i) => (
-          <span class:list={["block", i > 0 && "text-muted/60"]} aria-hidden="true">
-            {[...line].map((ch) => <span class="ch">{ch}</span>)}
-          </span>
-        ))
-      }
-    </h1>
+      <h1
+        id="hero-name"
+        class="mt-6 text-[clamp(2.75rem,7vw,5.25rem)] font-bold leading-[1.02] tracking-tight"
+        aria-label={profile.name}
+      >
+        {
+          lines.map((line, i) => (
+            <span class:list={["block", i > 0 && "text-muted"]} aria-hidden="true">
+              {[...line].map((ch) => <span class="ch">{ch}</span>)}
+            </span>
+          ))
+        }
+      </h1>
 
-    <div class="mt-10 grid gap-8 md:mt-14 md:grid-cols-[1fr_auto] md:items-end">
-      <div data-reveal data-after-type style="--delay:0ms">
+      <div class="mt-8 md:mt-10" data-reveal data-after-type style="--delay:0ms">
         <p class="text-2xl font-semibold tracking-tight md:text-3xl">
           {hero.role}<span class="text-accent">.</span>
         </p>
         <p class="mt-4 max-w-xl text-base leading-relaxed text-muted md:text-lg">{hero.tagline}</p>
       </div>
 
-      <div class="flex flex-wrap items-center gap-3" data-reveal data-after-type style="--delay:100ms">
+      <div class="mt-8 flex flex-wrap items-center gap-3 md:mt-10" data-reveal data-after-type style="--delay:100ms">
         <a
-          href="#contact"
+          href={`#${ids.projects}`}
           class="group inline-flex items-center gap-2 rounded-full bg-fg px-6 py-3 text-sm font-medium text-bg transition-transform hover:-translate-y-0.5"
         >
           {hero.ctaPrimary}
           <span class="transition-transform group-hover:translate-x-0.5" aria-hidden="true">→</span>
         </a>
         <a
-          href="#experience"
-          class="inline-flex items-center rounded-full border border-line px-6 py-3 text-sm font-medium transition-colors hover:border-fg/40"
+          href={`#${ids.contact}`}
+          class="inline-flex items-center rounded-full border border-fg/25 px-6 py-3 text-sm font-medium transition-colors hover:border-fg/50"
         >
           {hero.ctaSecondary}
         </a>
         <div class="flex items-center gap-1 pl-1">
-          <a href={profile.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub" class="social"><Icon name="github" /></a>
-          <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" class="social"><Icon name="linkedin" /></a>
+          <a href={profile.github} target="_blank" rel="noopener noreferrer" aria-label={hero.social.github} class="social"><Icon name="github" /></a>
+          <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" aria-label={hero.social.linkedin} class="social"><Icon name="linkedin" /></a>
         </div>
       </div>
     </div>
 
-    <div
-      class="mt-16 inline-flex w-fit items-center gap-3 rounded-full border border-line bg-surface/60 px-4 py-2 text-xs text-muted backdrop-blur md:mt-20 md:text-sm"
-      data-reveal
-      data-after-type
-      style="--delay:200ms"
-    >
-      <span class="relative flex h-2 w-2">
-        <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60 motion-reduce:hidden"></span>
-        <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-400"></span>
-      </span>
-      {hero.status}
+    <!-- Aparece después del nombre, para no competir con él -->
+    <div class="lg:col-span-5" data-reveal data-after-type style="--delay:200ms">
+      <HeroPipeline />
     </div>
   </div>
 </section>
@@ -177,15 +180,16 @@ const lines = [first, rest.join(" ")];
     caret.className = "caret";
     caret.setAttribute("aria-hidden", "true");
     chars[0].before(caret);
-    await wait(350);
+    await wait(120);
 
+    // Rápido (~0,9 s para el nombre completo): el nombre tiene que leerse enseguida
     for (let i = 0; i < chars.length; i++) {
       const ch = chars[i];
       ch.classList.add("on");
       ch.after(caret);
-      // Pausa al saltar de línea y ritmo irregular, como una máquina de verdad
+      // Pausa al saltar de línea y ritmo algo irregular, como una máquina de verdad
       const nextLine = chars[i + 1] && chars[i + 1].parentElement !== ch.parentElement;
-      await wait(nextLine ? 320 : 55 + Math.random() * 70);
+      await wait(nextLine ? 140 : 28 + Math.random() * 22);
     }
 
     caret.classList.add("blink");
@@ -208,8 +212,10 @@ const lines = [first, rest.join(" ")];
       type();
     };
     if (root.classList.contains("intro")) {
+      // Empieza a escribir en cuanto el logo despega hacia el header, sin esperar a que aterrice
+      window.addEventListener("intro:leave", start, { once: true });
       window.addEventListener("intro:done", start, { once: true });
-      setTimeout(start, 3500);
+      setTimeout(start, 5000); // por encima del failsafe de la intro (4,5 s)
     } else {
       start();
     }

@@ -3,37 +3,213 @@ import SectionHeading from "./SectionHeading.astro";
 import { getLangFromUrl, useContent } from "@i18n/utils";
 
 const lang = getLangFromUrl(Astro.url);
-const { experience } = useContent(lang);
+const { experience, ids } = useContent(lang);
 ---
 
-<section id="experience" class="border-y border-line bg-surface/40">
-  <div class="mx-auto max-w-page px-5 py-24 md:px-8 md:py-32">
+<section id={ids.experience} class="border-y border-line bg-surface/40">
+  <div class="mx-auto max-w-page px-5 py-14 md:px-8 md:py-20">
     <SectionHeading index="02" title={experience.title} />
 
-    <ol class="relative">
+    <ol class="relative ml-2" data-timeline>
+      <!-- Eje: de nodo a nodo. El JS ajusta top/height; sin JS cae al alto completo -->
+      <span
+        class="pointer-events-none absolute -left-px top-[14px] bottom-0 w-0.5 rounded-full bg-line"
+        aria-hidden="true"
+        data-track
+      >
+        <span class="timeline-fill absolute inset-0 rounded-full bg-accent" data-fill></span>
+      </span>
+
       {
         experience.items.map((job, i) => (
           <li
-            class="group grid gap-2 border-t border-line py-8 md:grid-cols-[13rem_1fr] md:gap-10 md:py-10"
+            class="timeline-item relative pb-12 pl-8 last:pb-0 md:pl-10"
             data-reveal
+            data-item
             style={`--delay:${i * 60}ms`}
           >
-            <p class="font-mono text-sm text-muted">
-              {i === 0 && <span class="mr-2 inline-block h-1.5 w-1.5 -translate-y-0.5 rounded-full bg-accent" />}
-              {job.period}
-            </p>
-            <div>
-              <h3 class="text-xl font-semibold tracking-tight md:text-2xl">
-                {job.role}
-                <span class="text-muted"> · {job.company}</span>
-              </h3>
-              <p class="mt-1 text-sm text-muted">{job.place}</p>
+            {i === 0 ? (
+              <span class="absolute -left-2 top-1.5 flex h-4 w-4" aria-hidden="true" data-node>
+                <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60 motion-reduce:animate-none" />
+                <span class="relative inline-flex h-4 w-4 rounded-full border-2 border-bg bg-emerald-500" />
+              </span>
+            ) : (
+              <span
+                class="timeline-node absolute -left-2 top-1.5 h-4 w-4 rounded-full border-2 border-line bg-bg"
+                aria-hidden="true"
+                data-node
+              />
+            )}
+
+            <article class="timeline-card rounded-lg border border-line bg-bg/60 p-5 md:p-6">
+              <p class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-muted">
+                <span
+                  class:list={[
+                    "rounded border px-2 py-0.5",
+                    i === 0
+                      ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                      : "border-line text-accent",
+                  ]}
+                >
+                  {job.tag}
+                </span>
+                <span>{job.period}</span>
+                <span aria-hidden="true">·</span>
+                <span>{job.place}</span>
+                <span aria-hidden="true">·</span>
+                <span>{job.mode}</span>
+              </p>
+
+              <h3 class="mt-3 text-xl font-bold tracking-tight md:text-2xl">{job.role}</h3>
+              <p class="font-medium text-muted">{job.company}</p>
+
               <p class="mt-4 max-w-2xl leading-relaxed text-muted">{job.description}</p>
-              <p class="mt-4 font-mono text-xs text-muted/80">{job.stack.join(" · ")}</p>
-            </div>
+
+              <details class="group mt-4">
+                <summary class="inline-flex cursor-pointer list-none items-center gap-2 font-mono text-sm text-accent [&::-webkit-details-marker]:hidden">
+                  <svg
+                    class="h-3.5 w-3.5 transition-transform duration-200 group-open:rotate-90 motion-reduce:transition-none"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M6 3l5 5-5 5" />
+                  </svg>
+                  {experience.achievements}
+                </summary>
+                <ul class="mt-3 list-disc space-y-1.5 pl-9 text-sm leading-relaxed text-muted marker:text-accent">
+                  {job.achievements.map((a) => <li>{a}</li>)}
+                </ul>
+              </details>
+
+              <div class="mt-5 flex flex-wrap items-center gap-2">
+                <ul class="flex flex-wrap gap-2">
+                  {
+                    job.stack.map((s) => (
+                      <li class="rounded-full border border-line px-2.5 py-0.5 font-mono text-xs text-muted">{s}</li>
+                    ))
+                  }
+                </ul>
+                {"projectsLink" in job && (
+                  <a
+                    href={`#${ids.projects}?filter=${"projectsFilter" in job ? job.projectsFilter : "all"}`}
+                    class="ml-auto font-mono text-xs text-accent underline-offset-4 hover:underline focus-visible:underline"
+                  >
+                    {job.projectsLink}
+                  </a>
+                )}
+              </div>
+            </article>
           </li>
         ))
       }
     </ol>
   </div>
 </section>
+
+<style>
+  /* Sin JS la barra se ve completa; con JS crece según el scroll */
+  :global(.js) .timeline-fill {
+    transform: scaleY(var(--progress, 0));
+    transform-origin: top;
+  }
+
+  .timeline-node {
+    transition:
+      background-color 300ms ease,
+      border-color 300ms ease,
+      box-shadow 300ms ease;
+  }
+
+  .timeline-item[data-reached] .timeline-node {
+    border-color: rgb(var(--accent));
+    background-color: rgb(var(--accent));
+    box-shadow: 0 0 0 4px rgb(var(--accent) / 0.15);
+  }
+
+  .timeline-card {
+    transition:
+      border-color 300ms ease,
+      box-shadow 300ms ease;
+  }
+
+  .timeline-item[data-active] .timeline-card {
+    border-color: rgb(var(--accent) / 0.45);
+    box-shadow: 0 8px 30px -12px rgb(var(--accent) / 0.25);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .timeline-node,
+    .timeline-card {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const timeline = document.querySelector<HTMLElement>("[data-timeline]");
+
+  if (timeline) {
+    const track = timeline.querySelector<HTMLElement>("[data-track]")!;
+    const fill = timeline.querySelector<HTMLElement>("[data-fill]")!;
+    const items = [...timeline.querySelectorAll<HTMLElement>("[data-item]")];
+
+    // Centro vertical de cada nodo respecto a la lista. offsetTop no se ve
+    // afectado por el translateY de la animación de aparición.
+    let centers: number[] = [];
+    let start = 0;
+    let length = 0;
+
+    const measure = () => {
+      centers = items.map((item) => {
+        const node = item.querySelector<HTMLElement>("[data-node]")!;
+        return item.offsetTop + node.offsetTop + node.offsetHeight / 2;
+      });
+      start = centers[0];
+      length = centers[centers.length - 1] - start;
+      track.style.top = `${start}px`;
+      track.style.bottom = "auto";
+      track.style.height = `${length}px`;
+    };
+
+    const update = () => {
+      // La barra se rellena hasta el punto que queda al 60% de la ventana
+      const anchor = window.innerHeight * 0.6 - timeline.getBoundingClientRect().top;
+      const progress = length > 0 ? Math.min(Math.max((anchor - start) / length, 0), 1) : 0;
+      fill.style.setProperty("--progress", progress.toFixed(4));
+
+      let active = -1;
+      items.forEach((item, i) => {
+        const reached = anchor >= centers[i];
+        item.toggleAttribute("data-reached", reached);
+        if (reached) active = i;
+      });
+      items.forEach((item, i) => item.toggleAttribute("data-active", i === active));
+    };
+
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        update();
+        ticking = false;
+      });
+    };
+
+    const refresh = () => {
+      measure();
+      update();
+    };
+
+    refresh();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", refresh);
+    // Abrir o cerrar un <details> cambia la altura de las tarjetas
+    new ResizeObserver(refresh).observe(timeline);
+  }
+</script>

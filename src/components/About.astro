@@ -1,34 +1,131 @@
 ---
 import SectionHeading from "./SectionHeading.astro";
+import { formatJson, renderTokens, tokenizeJson, tokenizeYaml, type JsonObject } from "../lib/inspector";
 import { getLangFromUrl, useContent } from "@i18n/utils";
 
 const lang = getLangFromUrl(Astro.url);
-const { about } = useContent(lang);
+const { about, ids } = useContent(lang);
+const [firstParagraph, ...restParagraphs] = about.paragraphs;
+const { inspector } = about;
+
+const views = ["json", "yaml", "ui"] as const;
+const jsonText = formatJson(inspector.profile as JsonObject);
+const jsonHtml = renderTokens(tokenizeJson(jsonText));
+const yamlHtml = renderTokens(tokenizeYaml(inspector.yaml));
 ---
 
-<section id="about" class="mx-auto max-w-page px-5 py-24 md:px-8 md:py-32">
+<section id={ids.about} class="mx-auto max-w-page px-5 pb-14 pt-8 md:px-8 md:pb-20 md:pt-10">
   <SectionHeading index="01" title={about.title} />
 
-  <div class="grid gap-12 md:grid-cols-[1.4fr_1fr] md:gap-16">
-    <div class="space-y-5 text-lg leading-relaxed text-muted md:text-xl">
-      {
-        about.paragraphs.map((p, i) => (
-          <p data-reveal style={`--delay:${i * 80}ms`} class={i === 0 ? "text-fg" : ""}>
-            {p}
-          </p>
-        ))
-      }
+  <div class="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
+    <div class="space-y-10 lg:col-span-7">
+      <div class="space-y-5 text-lg leading-relaxed text-muted md:text-xl">
+        <p data-reveal style="--delay:0ms" class="text-fg">
+          {firstParagraph.before}<strong class="font-semibold">{firstParagraph.strong}</strong>
+        </p>
+        {
+          restParagraphs.map((p, i) => (
+            <p data-reveal style={`--delay:${(i + 1) * 80}ms`}>
+              {p}
+            </p>
+          ))
+        }
+      </div>
     </div>
 
-    <dl class="grid grid-cols-2 gap-px self-start overflow-hidden rounded-2xl border border-line bg-line">
-      {
-        about.facts.map((fact, i) => (
-          <div class="bg-bg p-5 md:p-6" data-reveal style={`--delay:${i * 60}ms`}>
-            <dt class="font-mono text-xs uppercase tracking-wider text-muted">{fact.label}</dt>
-            <dd class="mt-2 font-medium">{fact.value}</dd>
+    <div class="min-w-0 lg:col-span-5" data-reveal style="--delay:320ms" data-inspector-slot>
+      <div
+        data-inspector
+        class="overflow-hidden rounded-2xl border border-line bg-bg"
+      >
+        <div
+          class="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3"
+        >
+          <p class="flex items-center gap-2 font-mono text-xs text-muted">
+            <span aria-hidden="true" class="h-2 w-2 rounded-full bg-emerald-500"></span>
+            {inspector.status}
+          </p>
+          <div class="flex flex-wrap items-center gap-2">
+            <div role="tablist" aria-label={inspector.ariaViews} class="flex gap-1">
+              {
+                views.map((v, i) => (
+                  <button
+                    type="button"
+                    role="tab"
+                    id={`view-tab-${v}`}
+                    aria-controls={`view-panel-${v}`}
+                    aria-selected={i === 0 ? "true" : "false"}
+                    tabindex={i === 0 ? 0 : -1}
+                    data-view={v}
+                    class="rounded-md border border-transparent px-2.5 py-1 font-mono text-xs text-muted transition-colors hover:text-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-selected:border-line aria-selected:text-fg motion-reduce:transition-none"
+                  >
+                    {inspector.views[v]}
+                  </button>
+                ))
+              }
+            </div>
           </div>
-        ))
-      }
-    </dl>
+        </div>
+
+        <div role="tabpanel" id="view-panel-json" aria-labelledby="view-tab-json">
+          <pre
+            tabindex="0"
+            data-code="json"
+            class="overflow-x-auto whitespace-pre p-4 font-mono text-xs leading-relaxed text-fg focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"><code set:html={jsonHtml} /></pre>
+        </div>
+
+        <div role="tabpanel" id="view-panel-yaml" aria-labelledby="view-tab-yaml" hidden>
+          <pre
+            tabindex="0"
+            data-code="yaml"
+            class="overflow-x-auto whitespace-pre p-4 font-mono text-xs leading-relaxed text-fg focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"><code set:html={yamlHtml} /></pre>
+        </div>
+
+        <div role="tabpanel" id="view-panel-ui" aria-labelledby="view-tab-ui" hidden>
+          <dl class="grid grid-cols-2 gap-px bg-line">
+            {
+              inspector.cards.map((card) => (
+                <div class="bg-bg p-4">
+                  <dt class="font-mono text-xs uppercase tracking-wider text-muted">
+                    {card.label}
+                  </dt>
+                  <dd class="mt-1 text-sm font-medium text-fg">{card.value}</dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
+
+<script>
+  import { nextIndex } from "../lib/inspector";
+
+  document.querySelectorAll<HTMLElement>("[data-inspector]").forEach((root) => {
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+
+    const select = (index: number, focus = false) => {
+      tabs.forEach((tab, i) => {
+        const active = i === index;
+        tab.setAttribute("aria-selected", String(active));
+        tab.tabIndex = active ? 0 : -1;
+        const panel = document.getElementById(tab.getAttribute("aria-controls") ?? "");
+        if (panel) panel.hidden = !active;
+        if (active && focus) tab.focus();
+      });
+    };
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener("click", () => select(i));
+      tab.addEventListener("keydown", (e) => {
+        const current = tabs.findIndex((t) => t.getAttribute("aria-selected") === "true");
+        const next = nextIndex(e.key, current, tabs.length);
+        if (next === null) return;
+        e.preventDefault();
+        select(next, true);
+      });
+    });
+  });
+</script>
