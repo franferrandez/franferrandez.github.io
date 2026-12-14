@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Itinerario Interactivo Luna de Miel · Francisco &amp; Irene</title>
+
+  <!-- Fuente Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Leaflet CSS & JS -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+
+  <!-- Leaflet.heat para mapas de calor en Kuala Lumpur -->
+  <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+
+  <style>
+    html {
+      height: 100%;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      height: 100vh;
+      height: 100dvh; /* altura real visible en móvil (barra del navegador) */
+    }
+
+    /* El mapa ocupa siempre todo su contenedor, sin depender de alturas en % */
+    #map {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+
+    /* ===== Panel lateral (escritorio) / hoja inferior (móvil) ===== */
+    #infoDrawer {
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      min-height: 0;
+      width: 100%;
+    }
+
+    #drawerBar {
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #drawerCollapsibleBody {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    #stageBodyContent {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Móvil y tablet: el mapa arriba, el panel abajo como hoja desplegable */
+    @media (max-width: 1023.98px) {
+      #drawerCollapsibleBody {
+        max-height: calc(50vh - 46px);
+        max-height: calc(50dvh - 46px);
+      }
+
+      #infoDrawer[data-collapsed="true"] #drawerCollapsibleBody {
+        display: none;
+      }
+
+      /* Con el panel abierto se oculta la leyenda para no tapar el mapa */
+      body[data-drawer="open"] #mapLegend {
+        display: none !important;
+      }
+    }
+
+    /* Móvil en horizontal: hoja más baja para que el mapa siga siendo útil */
+    @media (max-width: 1023.98px) and (max-height: 500px) {
+      #drawerCollapsibleBody {
+        max-height: calc(40vh - 46px);
+        max-height: calc(40dvh - 46px);
+      }
+    }
+
+    /* Escritorio: columna lateral que se pliega a una barra estrecha */
+    @media (min-width: 1024px) {
+      #infoDrawer {
+        width: 420px;
+        height: 100%;
+        transition: width 0.25s ease;
+      }
+
+      #infoDrawer[data-collapsed="true"] {
+        width: 52px;
+      }
+
+      #infoDrawer[data-collapsed="true"] #drawerCollapsibleBody {
+        display: none;
+      }
+
+      #infoDrawer[data-collapsed="true"] #drawerBar {
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        height: 100%;
+        padding: 10px 6px;
+        border-bottom: 0;
+      }
+
+      #infoDrawer[data-collapsed="true"] #drawerStatusLabel {
+        writing-mode: vertical-rl;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        flex: 1 1 auto;
+        min-height: 0;
+      }
+
+      #infoDrawer[data-collapsed="true"] #drawerToggleText {
+        display: none;
+      }
+    }
+
+    @media (min-width: 1280px) {
+      #infoDrawer {
+        width: 440px;
+      }
+    }
+
+    .custom-pin {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9999px;
+      font-weight: 800;
+      color: #ffffff;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.28);
+      font-size: 11px;
+      line-height: 1;
+      transition: transform 0.15s ease;
+    }
+
+    .custom-pin:hover {
+      transform: scale(1.08);
+    }
+
+    .hotel-pin {
+      width: 34px;
+      height: 34px;
+      background: linear-gradient(135deg, #b45309, #78350f);
+      font-size: 15px;
+    }
+
+    .day-pin {
+      width: 28px;
+      height: 28px;
+    }
+
+    .stage-pin {
+      min-width: 30px;
+      height: 30px;
+      padding: 0 7px;
+      background: #1c1917;
+      font-size: 12px;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #d6d3d1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body data-drawer="open" class="bg-stone-100 text-stone-800 flex flex-col overflow-hidden">
+
+  <!-- Cabecera superior global -->
+  <header class="relative bg-stone-50 border-b border-stone-200 px-3 sm:px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-xs z-40 shrink-0">
+    <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+      <div class="w-10 h-10 rounded-xl bg-stone-900 text-stone-100 border border-stone-700 flex items-center justify-center font-extrabold text-sm sm:text-base shadow-xs shrink-0">
+        F&amp;I
+      </div>
+      <div class="min-w-0">
+        <h1 class="text-sm sm:text-base font-extrabold text-stone-900 leading-tight truncate">
+          Luna de Miel · Francisco &amp; Irene
+        </h1>
+        <p class="text-[11px] sm:text-xs text-stone-500 line-clamp-1 sm:truncate">
+          28 Ago – 12 Sep 2027 · Granada → Málaga → Doha → Kuala Lumpur → Singapur → Bali
+        </p>
+      </div>
+    </div>
+
+    <!-- Controles globales de mapa -->
+    <div class="flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto overflow-x-auto sm:overflow-visible sm:flex-wrap">
+      <button id="btnToggleMapStyle" type="button" class="shrink-0 whitespace-nowrap min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-stone-700 border border-stone-300 hover:bg-stone-100 active:scale-[0.99] transition cursor-pointer flex items-center justify-center gap-1">
+        🗺️ Calles
+      </button>
+      <button id="btnToggleHeat" type="button" class="shrink-0 whitespace-nowrap min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-stone-700 border border-stone-300 hover:bg-stone-100 active:scale-[0.99] transition cursor-pointer flex items-center justify-center gap-1">
+        🔥 Calor: ON
+      </button>
+      <button id="btnToggleRoutes" type="button" class="shrink-0 whitespace-nowrap min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-stone-700 border border-stone-300 hover:bg-stone-100 active:scale-[0.99] transition cursor-pointer flex items-center justify-center gap-1">
+        🧭 Rutas: ON
+      </button>
+      <button id="btnGlobalRoute" type="button" class="shrink-0 whitespace-nowrap min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-900 text-stone-50 hover:bg-stone-800 active:scale-[0.99] transition cursor-pointer flex items-center justify-center gap-1">
+        🌍 Ruta completa
+      </button>
+    </div>
+  </header>
+
+  <!-- Barra de navegación cronológica por etapas -->
+  <nav id="stageTabsBar" aria-label="Etapas del viaje" class="relative bg-stone-200/70 border-b border-stone-200 px-3 py-2 flex items-center gap-2 overflow-x-auto z-30 shrink-0">
+    <!-- Se rellena dinámicamente desde JS -->
+  </nav>
+
+  <!-- Contenedor principal: Panel lateral + Mapa -->
+  <main class="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden relative z-10">
+
+    <!-- Panel lateral (escritorio) / hoja inferior (móvil), según etapa -->
+    <aside id="infoDrawer" data-collapsed="false" class="order-2 lg:order-1 bg-stone-50 border-t lg:border-t-0 lg:border-r border-stone-200 z-20 shadow-xs overflow-hidden">
+      <div id="drawerBar" class="flex items-center justify-between gap-2 px-3.5 py-2 min-h-[46px] bg-white border-b border-stone-200 shrink-0">
+        <span id="drawerStatusLabel" class="text-[11px] font-bold uppercase tracking-wider text-stone-500 truncate">
+          Guía e itinerario
+        </span>
+        <button
+          id="btnToggleDrawer"
+          type="button"
+          aria-expanded="true"
+          aria-controls="drawerCollapsibleBody"
+          class="shrink-0 min-h-[32px] px-3 py-1 rounded-lg text-xs font-semibold bg-stone-100 text-stone-700 border border-stone-300 hover:bg-stone-200 transition cursor-pointer flex items-center gap-1.5"
+        >
+          <span id="drawerToggleIcon">▼</span>
+          <span id="drawerToggleText">Ocultar info</span>
+        </button>
+      </div>
+
+      <div id="drawerCollapsibleBody">
+        <div id="stageHeaderCard" class="shrink-0">
+          <!-- Cabecera de la etapa activa -->
+        </div>
+
+        <div id="stageBodyContent" class="p-3 sm:p-4 space-y-3">
+          <!-- Contenido cronológico / tarjetas / paradas de la etapa activa -->
+        </div>
+      </div>
+    </aside>
+
+    <!-- Área del mapa interactivo -->
+    <section id="mapSection" class="order-1 lg:order-2 flex-1 min-h-0 min-w-0 relative bg-stone-200 z-10">
+      <div id="map"></div>
+
+      <!-- Leyenda flotante dinámica -->
+      <div id="mapLegend" class="block absolute bottom-3 left-3 right-3 sm:left-auto sm:bottom-4 sm:right-4 bg-stone-50/95 backdrop-blur-xs border border-stone-300 rounded-2xl p-2.5 sm:p-3 shadow-md z-[400] sm:max-w-xs">
+        <!-- Se actualiza según la vista activa -->
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /**
+     * Datos globales del viaje, escalas, alojamientos y el itinerario
+     * de 3 días en Kuala Lumpur con mapas de calor y extras locales.
+     */
+    const GLOBAL_ROUTE_NODES = [
+      {
+        order: '1',
+        label: 'Granada',
+        subtitle: 'Sáb 28 Ago 2027 · Boda de tarde',
+        coords: [37.1773, -3.5986],
+        color: '#881337',
+        stageId: 'spain'
+      },
+      {
+        order: '2',
+        label: 'Málaga',
+        subtitle: '28–30 Ago · Coche desde Granada + Vuelo QR156 (16:05)',
+        coords: [36.7213, -4.4214],
+        color: '#9f1239',
+        stageId: 'spain'
+      },
+      {
+        order: '3',
+        label: 'Doha (DOH)',
+        subtitle: '30–31 Ago (Ida 1h 55m) · 12 Sep (Vuelta 3h 35m)',
+        coords: [25.2731, 51.6081],
+        color: '#3b0764',
+        stageId: 'doha'
+      },
+      {
+        order: '4',
+        label: 'Kuala Lumpur',
+        subtitle: '31 Ago – 3 Sep (3 noches) · Pullman KLCC',
+        coords: [3.1494, 101.7116],
+        color: '#78350f',
+        stageId: 'kl'
+      },
+      {
+        order: '5',
+        label: 'Singapur',
+        subtitle: '3 – 5 Sep (2 noches) · Carlton Hotel Singapore',
+        coords: [1.2966, 103.8525],
+        color: '#1e293b',
+        stageId: 'singapore'
+      },
+      {
+        order: '6',
+        label: 'Ubud, Bali',
+        subtitle: '5 – 7 Sep (2 noches) · Kajane Mua (Villa Piscina)',
+        coords: [-8.5069, 115.2625],
+        color: '#064e3b',
+        stageId: 'ubud'
+      },
+      {
+        order: '7',
+        label: 'Sanur, Bali',
+        subtitle: '7 – 11 Sep (4 noches) · InterContinental Bali Sanur',
+        coords: [-8.6915, 115.2633],
+        color: '#134e4a',
+        stageId: 'sanur'
+      }
+    ];
+
+    const KL_HOTEL = {
+      name: 'Pullman Kuala Lumpur City Centre',
+      address: 'Jalan Conlay 4, 50450 Kuala Lumpur (Malasia)',
+      coords: [3.1494, 101.7116],
+      checkIn: '31/08/2027 · desde las 15:00',
+      checkOut: '03/09/2027 · hasta las 12:00',
+      board: '3 noches · Habitación Premium 1 Cama King · Alojamiento y desayuno',
+      note: 'Revisar en el bono la línea de "baño compartido" con la agencia por si es errata de plantilla.'
+    };
+
+    const KL_DAYS = [
+      {
+        id: 'day1',
+        label: 'Día 1 · Mar 31 Ago',
+        shortBadge: 'Día 1',
+        zone: 'Bukit Bintang y KLCC',
+        focus: 'Llegada, Torres Petronas y cena callejera en Jalan Alor',
+        color: '#9f1239',
+        badgeClasses: 'bg-rose-950/5 text-rose-900 border-rose-900/20',
+        focusCoords: [3.1525, 101.7118],
+        focusZoom: 15,
+        heatGradient: {
+          0.2: 'rgba(159, 18, 57, 0.18)',
+          0.55: 'rgba(159, 18, 57, 0.42)',
+          0.85: 'rgba(136, 19, 55, 0.68)',
+          1.0: 'rgba(136, 19, 55, 0.85)'
+        },
+        stops: [
+          {
+            code: '1A',
+            name: 'Torres Petronas & KLCC Park',
+            time: 'Tarde / Atardecer',
+            coords: [3.1579, 101.7116],
+            summary: 'A unos 12 min a pie del hotel. Ideal para ver el encendido nocturno y pasear por el parque y las fuentes tras aterrizar a las 14:45.',
+            cost: 'Gratis verlas desde fuera y pasear por KLCC Park. Opcional de pago: subir al Skybridge / mirador (~98 MYR / ~20–21 € por persona, conviene reservar antes).',
+            nearbyPlus: 'Quedaros al espectáculo nocturno de luces, música y agua en las fuentes del lago (Lake Symphony) y tomar algo con vistas en el parque.'
+          },
+          {
+            code: '1B',
+            name: 'Bukit Bintang & Pavilion KL',
+            time: 'Noche',
+            coords: [3.1489, 101.7133],
+            summary: 'A pocos minutos del Pullman. Ambiente animado de luces, pasos elevados peatonales y primer contacto con el centro moderno.',
+            cost: 'Gratis pasear por la zona y entrar a los centros comerciales (pagáis solo lo que consumáis o compréis).',
+            nearbyPlus: 'Cruzar la pasarela peatonal elevada hacia Pavilion KL para ver su fachada y ambiente, o asomaros a la zona moderna de The Exchange TRX.'
+          },
+          {
+            code: '1C',
+            name: 'Jalan Alor (Cena Street Food)',
+            time: 'Cena',
+            coords: [3.1458, 101.7088],
+            summary: 'Calle mítica de puestos callejeros para la primera cena sin madrugar al día siguiente: satay, brochetas, noodles y fruta tropical.',
+            cost: 'Acceso libre; cena económica (aprox. 5–12 € por persona según platos y bebidas).',
+            nearbyPlus: 'Probar satay recién hecho a la brasa, un mango sticky rice o fruta local fresca, y rematar con un helado o bebida fría en Changkat Bukit Bintang si os apetece.'
+          }
+        ]
+      },
+      {
+        id: 'day2',
+        label: 'Día 2 · Mié 1 Sep',
+        shortBadge: 'Día 2',
+        zone: 'Cuevas de Batu, Chinatown y Centro Histórico',
+        focus: 'Templos hindúes, herencia colonial y barrios chinos',
+        color: '#1e3a5f',
+        badgeClasses: 'bg-slate-900/5 text-slate-800 border-slate-900/20',
+        focusCoords: [3.175, 101.698],
+        focusZoom: 12,
+        heatGradient: {
+          0.2: 'rgba(30, 58, 95, 0.18)',
+          0.55: 'rgba(30, 58, 95, 0.42)',
+          0.85: 'rgba(23, 37, 84, 0.68)',
+          1.0: 'rgba(23, 37, 84, 0.85)'
+        },
+        stops: [
+          {
+            code: '2A',
+            name: 'Cuevas de Batu (Batu Caves)',
+            time: 'Mañana temprano',
+            coords: [3.2379, 101.684],
+            summary: 'Al norte de la ciudad. Id a primera hora (08:00–09:00) para evitar el calor fuerte y subir los 272 escalones de colores con calma. Recordad cubrir hombros y rodillas.',
+            cost: 'Gratis subir los escalones y entrar a la cueva principal (Temple Cave). Opcional de pago: entrada simbólica (~5–15 MYR / ~1–3 €) en cuevas secundarias.',
+            nearbyPlus: 'Fijaros en los monos en la escalinata (llevad mochilas cerradas y sin comida visible) y recorrer los santuarios y jardines de la base antes de bajar al centro.'
+          },
+          {
+            code: '2B',
+            name: 'Merdeka Square & Edificio Sultán Abdul Samad',
+            time: 'Mediodía',
+            coords: [3.1478, 101.6935],
+            summary: 'Núcleo histórico con arquitectura colonial británica y de inspiración mogol, amplias explanadas y ambiente muy fotogénico.',
+            cost: 'Gratis pasear por la plaza y ver los edificios por fuera.',
+            nearbyPlus: 'Acercaros al mirador del proyecto River of Life (donde confluyen los ríos Klang y Gombak) y dar una vuelta por el entorno de la KL City Gallery.'
+          },
+          {
+            code: '2C',
+            name: 'Masjid Jamek',
+            time: 'Mediodía / Tarde',
+            coords: [3.1486, 101.6957],
+            summary: 'Una de las mezquitas más antiguas e icónicas de Kuala Lumpur, situada junto a la confluencia de los ríos.',
+            cost: 'Gratis para visitantes fuera de las horas de oración (prestan túnica/velo en la entrada sin coste).',
+            nearbyPlus: 'Enlazar caminando en pocos minutos hacia el mercado cubierto Central Market (Pasar Seni) para refrescaros con aire acondicionado y ver artesanía local.'
+          },
+          {
+            code: '2D',
+            name: 'Chinatown (Petaling Street) & Kwai Chai Hong',
+            time: 'Tarde / Cena',
+            coords: [3.1425, 101.6974],
+            summary: 'Farolillos rojos, callejones restaurados con murales, vida local y puestos para picar o cenar con mucha personalidad.',
+            cost: 'Gratis pasear por Petaling Street y Kwai Chai Hong; templos cercanos gratuitos (posible propina mínima de ~0,20 MYR por dejar calzado en el templo hindú).',
+            nearbyPlus: 'Entrar al colorido templo hindú Sri Mahamariamman y al templo chino Guan Di Temple, muy cerca uno del otro, y tomar un café o dulce tradicional.'
+          }
+        ]
+      },
+      {
+        id: 'day3',
+        label: 'Día 3 · Jue 2 Sep',
+        shortBadge: 'Día 3',
+        zone: 'Thean Hou, Jardines Botánicos y Salida',
+        focus: 'Templo chino con vistas, paseo verde y compras finales',
+        color: '#14532d',
+        badgeClasses: 'bg-emerald-950/5 text-emerald-900 border-emerald-900/20',
+        focusCoords: [3.135, 101.685],
+        focusZoom: 13,
+        heatGradient: {
+          0.2: 'rgba(20, 83, 45, 0.18)',
+          0.55: 'rgba(20, 83, 45, 0.42)',
+          0.85: 'rgba(6, 78, 59, 0.68)',
+          1.0: 'rgba(6, 78, 59, 0.85)'
+        },
+        stops: [
+          {
+            code: '3A',
+            name: 'Templo Thean Hou',
+            time: 'Mañana',
+            coords: [3.1216, 101.6879],
+            summary: 'Templo chino de seis niveles en lo alto de una colina, con tejados ornamentados, farolillos y vistas amplias de la ciudad.',
+            cost: 'Entrada gratuita (se aceptan donativos voluntarios si queréis encender incienso o pedir deseos).',
+            nearbyPlus: 'Recorrer la zona de los doce animales del zodiaco chino y los jardines de hierbas medicinales del propio templo con vistas panorámicas.'
+          },
+          {
+            code: '3B',
+            name: 'Jardines Botánicos Perdana',
+            time: 'Mediodía / Tarde',
+            coords: [3.1427, 101.6856],
+            summary: 'Amplio pulmón verde con lagos, senderos a la sombra y un ritmo mucho más pausado para desconectar del tráfico urbano.',
+            cost: 'Gratis el acceso al jardín botánico. Opcional de pago: KL Bird Park (~85 MYR / ~18 €) o Parque de Mariposas (~30 MYR / ~6 €) si queréis entrar.',
+            nearbyPlus: 'Caminar junto al lago principal y, si os apetece un plan diferente, asomaros a las zonas temáticas del entorno del parque.'
+          },
+          {
+            code: '3C',
+            name: 'Compras Finales (KLCC / Bukit Bintang)',
+            time: 'Tarde · Preparando salida',
+            coords: [3.1545, 101.7145],
+            summary: 'Última tarde para compras finales, recuerdos, café o descanso antes del check-out del viernes 3 de septiembre hasta las 12:00.',
+            cost: 'Acceso libre; pagáis solo compras, cafés o comidas.',
+            nearbyPlus: 'Si os interesa electrónica o accesorios, tenéis Plaza Low Yat cerca de Bukit Bintang, o podéis hacer las últimas compras de dulces/recuerdos cerca del hotel.'
+          }
+        ]
+      }
+    ];
+
+    const TRIP_STAGES = [
+      {
+        id: 'overview',
+        tabLabel: '🌍 Ruta Global',
+        badge: '28 Ago – 12 Sep 2027 · Cronología Completa',
+        title: 'Visión Global de la Luna de Miel',
+        dates: '16 días · 15 noches (incluyendo vuelos y escalas)',
+        accent: 'from-stone-900 to-stone-700',
+        summary: 'Desde la boda de tarde en Granada y la bajada en coche a Málaga hasta el regreso desde Bali, pasando por Doha, Kuala Lumpur, Singapur y Bali.'
+      },
+      {
+        id: 'spain',
+        tabLabel: '💍 Granada → Málaga',
+        badge: 'Sáb 28 – Lun 30 Ago 2027',
+        title: 'Boda en Granada, Bajada a Málaga y Salida',
+        dates: 'Sáb 28 Ago (boda de tarde + coche a Málaga) · Dom 29 Ago · Lun 30 Ago (vuelo 16:05)',
+        accent: 'from-rose-950 to-stone-800',
+        coords: [36.95, -4.01],
+        zoom: 8,
+        summary: 'Comienza vuestra luna de miel: boda de tarde en Granada, traslado en coche hacia Málaga, jornada previa de descanso y salida internacional desde AGP.'
+      },
+      {
+        id: 'doha',
+        tabLabel: '✈️ Escala Doha',
+        badge: 'Qatar Airways · DOH',
+        title: 'Paso por Doha (Ida y Vuelta)',
+        dates: 'Ida: Lun 30 Ago (23:55) – Mar 31 Ago (01:50) · Vuelta: Dom 12 Sep (04:45 – 08:20)',
+        accent: 'from-stone-800 to-slate-700',
+        coords: [25.2731, 51.6081],
+        zoom: 12,
+        summary: 'Conexión en el aeropuerto Hamad (DOH) tanto en el trayecto hacia Kuala Lumpur como en el regreso desde Bali hacia Málaga.'
+      },
+      {
+        id: 'kl',
+        tabLabel: '🏙️ Kuala Lumpur (3N)',
+        badge: '31 Ago – 3 Sep 2027 · Pullman KLCC',
+        title: 'Kuala Lumpur · Itinerario & Mapas de Calor',
+        dates: 'Check-in 31/08 desde 15:00 · Check-out 03/09 hasta 12:00 (3 noches · AD)',
+        accent: 'from-amber-950 to-stone-800',
+        coords: [3.155, 101.703],
+        zoom: 12,
+        summary: 'Tres días organizados por zonas con capas de calor por jornada, costes orientativos y recomendaciones cercanas de "Ya que estáis por allí".'
+      },
+      {
+        id: 'singapore',
+        tabLabel: '🦁 Singapur (2N)',
+        badge: '3 – 5 Sep 2027 · Carlton Hotel',
+        title: 'Singapur · Próximo Tramo por Definir',
+        dates: 'Check-in 03/09 desde 15:00 · Check-out 05/09 hasta 12:00 (2 noches · AD)',
+        accent: 'from-slate-900 to-slate-700',
+        coords: [1.2966, 103.8525],
+        zoom: 13,
+        summary: 'Alojamiento reservado en Carlton Hotel Singapore (76 Bras Basah Rd). Pendiente de diseñar el itinerario diario y enlazar el vuelo desde KL.'
+      },
+      {
+        id: 'ubud',
+        tabLabel: '🌴 Ubud, Bali (2N)',
+        badge: '5 – 7 Sep 2027 · Kajane Mua',
+        title: 'Ubud · Villa con Piscina (Próximo Tramo)',
+        dates: 'Check-in 05/09 (14:00–00:00) · Check-out 07/09 hasta 12:00 (2 noches · AD)',
+        accent: 'from-emerald-950 to-stone-800',
+        coords: [-8.5069, 115.2625],
+        zoom: 13,
+        summary: 'Alojamiento en Kajane Mua (Monkey Forest, Ubud) en Villa 1 Habitación Piscina. Pendiente de detallar actividades y traslado desde Singapur.'
+      },
+      {
+        id: 'sanur',
+        tabLabel: '🏖️ Sanur, Bali (4N)',
+        badge: '7 – 11 Sep 2027 · InterContinental',
+        title: 'Sanur · Cierre en Bali (Próximo Tramo)',
+        dates: 'Check-in 07/09 desde 15:00 · Check-out 11/09 hasta 12:00 (4 noches · AD)',
+        accent: 'from-stone-900 to-teal-950',
+        coords: [-8.6915, 115.2633],
+        zoom: 13,
+        summary: 'Cuatro noches en InterContinental Bali Sanur Resort (Villa 1 Habitación Piscina) antes del vuelo de regreso la madrugada del 12 de septiembre a las 00:35.'
+      }
+    ];
+
+    const appState = {
+      activeStage: 'overview',
+      selectedKlDays: { day1: true, day2: true, day3: true },
+      showHeat: true,
+      showRoutes: true,
+      mapStyle: 'streets',
+      drawerCollapsed: false
+    };
+
+    // Inicialización segura del mapa Leaflet
+    const map = L.map('map', {
+      center: [12.0, 45.0],
+      zoom: 2,
+      zoomControl: true
+    });
+
+    const esriStreets = L.tileLayer(
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+      {
+        attribution: 'Tiles &copy; Esri',
+        maxZoom: 19
+      }
+    );
+
+    const esriSatellite = L.tileLayer(
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+      {
+        attribution: 'Tiles &copy; Esri World Imagery',
+        maxZoom: 19
+      }
+    );
+
+    esriStreets.addTo(map);
+
+    const layerGroups = {
+      global: L.layerGroup(),
+      stagePins: L.layerGroup(),
+      klHotel: L.layerGroup(),
+      klDay1Pins: L.layerGroup(),
+      klDay2Pins: L.layerGroup(),
+      klDay3Pins: L.layerGroup(),
+      klDay1Heat: L.layerGroup(),
+      klDay2Heat: L.layerGroup(),
+      klDay3Heat: L.layerGroup(),
+      klDay1Route: L.layerGroup(),
+      klDay2Route: L.layerGroup(),
+      klDay3Route: L.layerGroup()
+    };
+
+    // El estado visual lo controlan los atributos data-* + CSS (ver <style>),
+    // así no dependemos de añadir/quitar clases de Tailwind en tiempo de ejecución.
+    function applyDrawerState() {
+      const aside = document.getElementById('infoDrawer');
+      const btn = document.getElementById('btnToggleDrawer');
+      const icon = document.getElementById('drawerToggleIcon');
+      const text = document.getElementById('drawerToggleText');
+      const isDesktop = window.innerWidth >= 1024;
+      const collapsed = appState.drawerCollapsed;
+
+      aside.dataset.collapsed = String(collapsed);
+      document.body.dataset.drawer = collapsed ? 'closed' : 'open';
+
+      // Escritorio: panel a la izquierda (◀ plegar / ▶ desplegar)
+      // Móvil: hoja inferior (▼ bajar / ▲ subir)
+      if (isDesktop) {
+        icon.textContent = collapsed ? '▶' : '◀';
+      } else {
+        icon.textContent = collapsed ? '▲' : '▼';
+      }
+      text.textContent = collapsed ? 'Mostrar info' : 'Ocultar info';
+      btn.title = text.textContent;
+      btn.setAttribute('aria-expanded', String(!collapsed));
+
+      // Recalcula el tamaño del mapa en el acto (en móvil el cambio es instantáneo)
+      map.invalidateSize({ animate: false });
+    }
+
+    function setDrawerCollapsed(collapsed) {
+      appState.drawerCollapsed = collapsed;
+      applyDrawerState();
+    }
+
+    function createPinIcon(htmlText, className) {
+      return L.divIcon({
+        html: `<div class="${className}">${htmlText}</div>`,
+        className: '',
+        iconSize: [32, 32],
+        iconAnchor: [16, 16],
+        popupAnchor: [0, -14]
+      });
+    }
+
+    function buildGlobalLayer() {
+      layerGroups.global.clearLayers();
+      const latlngs = GLOBAL_ROUTE_NODES.map((n) => n.coords);
+
+      L.polyline(latlngs, {
+        color: '#292524',
+        weight: 2.5,
+        dashArray: '6, 6',
+        opacity: 0.75
+      }).addTo(layerGroups.global);
+
+      GLOBAL_ROUTE_NODES.forEach((node) => {
+        const icon = L.divIcon({
+          html: `<div class="custom-pin day-pin" style="background:${node.color};">${node.order}</div>`,
+          className: '',
+          iconSize: [28, 28],
+          iconAnchor: [14, 14],
+          popupAnchor: [0, -12]
+        });
+
+        const marker = L.marker(node.coords, { icon }).bindPopup(`
+          <div class="text-xs space-y-1">
+            <div class="font-bold text-stone-900">${node.order}. ${node.label}</div>
+            <div class="text-stone-600">${node.subtitle}</div>
+            <button onclick="window.__selectStageFromPopup('${node.stageId}')" class="mt-1.5 inline-block px-2.5 py-1 rounded-lg bg-stone-900 text-stone-50 font-semibold cursor-pointer">
+              Ver etapa →
+            </button>
+          </div>
+        `);
+        marker.addTo(layerGroups.global);
+      });
+    }
+
+    function buildKlLayers() {
+      layerGroups.klHotel.clearLayers();
+      const hotelMarker = L.marker(KL_HOTEL.coords, {
+        icon: createPinIcon('★', 'custom-pin hotel-pin')
+      }).bindPopup(`
+        <div class="text-xs space-y-1 max-w-[240px]">
+          <div class="font-bold text-amber-900">★ ${KL_HOTEL.name}</div>
+          <div class="text-stone-600">${KL_HOTEL.address}</div>
+          <div class="text-stone-700 pt-1 border-t border-stone-200">
+            <div><strong>Check-in:</strong> ${KL_HOTEL.checkIn}</div>
+            <div><strong>Check-out:</strong> ${KL_HOTEL.checkOut}</div>
+          </div>
+        </div>
+      `);
+      hotelMarker.addTo(layerGroups.klHotel);
+
+      KL_DAYS.forEach((day) => {
+        const pinsGroup = layerGroups[`kl${capitalize(day.id)}Pins`];
+        const routeGroup = layerGroups[`kl${capitalize(day.id)}Route`];
+        pinsGroup.clearLayers();
+        routeGroup.clearLayers();
+
+        const routeCoords = [KL_HOTEL.coords];
+        const heatPoints = [];
+
+        day.stops.forEach((stop) => {
+          routeCoords.push(stop.coords);
+
+          heatPoints.push([stop.coords[0], stop.coords[1], 1.0]);
+          heatPoints.push([stop.coords[0] + 0.0014, stop.coords[1] + 0.0014, 0.7]);
+          heatPoints.push([stop.coords[0] - 0.0014, stop.coords[1] - 0.0012, 0.7]);
+          heatPoints.push([stop.coords[0] + 0.001, stop.coords[1] - 0.0015, 0.55]);
+
+          const pin = L.divIcon({
+            html: `<div class="custom-pin day-pin" style="background:${day.color};">${stop.code}</div>`,
+            className: '',
+            iconSize: [28, 28],
+            iconAnchor: [14, 14],
+            popupAnchor: [0, -12]
+          });
+
+          const marker = L.marker(stop.coords, { icon: pin }).bindPopup(`
+            <div class="text-xs space-y-1.5 max-w-[265px]">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-stone-900">${stop.code} · ${stop.name}</span>
+              </div>
+              <div class="text-[11px] font-semibold" style="color:${day.color};">${day.label} · ${stop.time}</div>
+              <p class="text-stone-600 leading-relaxed">${stop.summary}</p>
+              <div class="p-1.5 rounded-lg bg-stone-100 border border-stone-200 text-[11px] text-stone-700">
+                <strong>🎟️ Coste:</strong> ${stop.cost}
+              </div>
+              <div class="p-1.5 rounded-lg bg-stone-200/70 border border-stone-300 text-[11px] text-stone-800">
+                <strong>✨ Ya que estáis por allí:</strong> ${stop.nearbyPlus}
+              </div>
+            </div>
+          `);
+          marker.addTo(pinsGroup);
+        });
+
+        L.polyline(routeCoords, {
+          color: day.color,
+          weight: 2.5,
+          dashArray: '6, 6',
+          opacity: 0.72
+        }).addTo(routeGroup);
+
+        day._heatPoints = heatPoints;
+        day._heatInitialized = false;
+      });
+    }
+
+    function initKlHeatLayers() {
+      const size = map.getSize();
+      if (!size || size.x <= 0 || size.y <= 0 || typeof L.heatLayer !== 'function') {
+        return;
+      }
+
+      KL_DAYS.forEach((day) => {
+        const heatGroup = layerGroups[`kl${capitalize(day.id)}Heat`];
+        if (!day._heatInitialized && day._heatPoints) {
+          try {
+            heatGroup.clearLayers();
+            L.heatLayer(day._heatPoints, {
+              radius: 38,
+              blur: 26,
+              maxZoom: 15,
+              minOpacity: 0.3,
+              gradient: day.heatGradient
+            }).addTo(heatGroup);
+            day._heatInitialized = true;
+          } catch (err) {
+            console.warn('No se pudo inicializar la capa de calor:', err);
+          }
+        }
+      });
+    }
+
+    function capitalize(str) {
+      return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+
+    function clearAllOverlayLayers() {
+      Object.values(layerGroups).forEach((group) => {
+        if (map.hasLayer(group)) {
+          map.removeLayer(group);
+        }
+      });
+    }
+
+    function syncMapLayers() {
+      clearAllOverlayLayers();
+
+      if (appState.activeStage === 'overview') {
+        layerGroups.global.addTo(map);
+        const bounds = L.latLngBounds(GLOBAL_ROUTE_NODES.map((n) => n.coords));
+        map.fitBounds(bounds, { padding: [36, 36], maxZoom: 4 });
+        return;
+      }
+
+      if (appState.activeStage === 'kl') {
+        layerGroups.klHotel.addTo(map);
+        initKlHeatLayers();
+
+        KL_DAYS.forEach((day) => {
+          if (!appState.selectedKlDays[day.id]) return;
+          const cap = capitalize(day.id);
+          layerGroups[`kl${cap}Pins`].addTo(map);
+          if (appState.showHeat) {
+            layerGroups[`kl${cap}Heat`].addTo(map);
+          }
+          if (appState.showRoutes) {
+            layerGroups[`kl${cap}Route`].addTo(map);
+          }
+        });
+
+        const activeDays = KL_DAYS.filter((d) => appState.selectedKlDays[d.id]);
+        if (activeDays.length === 1) {
+          map.setView(activeDays[0].focusCoords, activeDays[0].focusZoom);
+        } else {
+          map.setView([3.162, 101.698], 12);
+        }
+        return;
+      }
+
+      const stage = TRIP_STAGES.find((s) => s.id === appState.activeStage);
+      if (stage && stage.coords) {
+        const pin = L.divIcon({
+          html: `<div class="custom-pin stage-pin">${stage.tabLabel.split(' ')[0]}</div>`,
+          className: '',
+          iconSize: [34, 34],
+          iconAnchor: [17, 17],
+          popupAnchor: [0, -14]
+        });
+
+        const marker = L.marker(stage.coords, { icon: pin }).bindPopup(`
+          <div class="text-xs space-y-1 max-w-[230px]">
+            <div class="font-bold text-stone-900">${stage.title}</div>
+            <div class="text-stone-600">${stage.dates}</div>
+            <p class="text-stone-600 pt-1">${stage.summary}</p>
+          </div>
+        `);
+        marker.addTo(layerGroups.stagePins);
+        layerGroups.stagePins.addTo(map);
+        map.setView(stage.coords, stage.zoom || 12);
+      }
+    }
+
+    function renderStageTabs() {
+      const bar = document.getElementById('stageTabsBar');
+      bar.innerHTML = '';
+
+      TRIP_STAGES.forEach((stage) => {
+        const isActive = appState.activeStage === stage.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `min-h-[36px] px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer border shrink-0 ${
+          isActive
+            ? 'bg-stone-900 text-stone-50 border-stone-900 shadow-2xs'
+            : 'bg-white text-stone-700 border-stone-300 hover:bg-stone-50'
+        }`;
+        btn.textContent = stage.tabLabel;
+        btn.addEventListener('click', () => selectStage(stage.id, { collapseOnMobile: stage.id !== 'overview' }));
+        bar.appendChild(btn);
+      });
+    }
+
+    function renderLegend(stageId) {
+      const legend = document.getElementById('mapLegend');
+      if (stageId === 'kl') {
+        legend.innerHTML = `
+          <h3 class="text-xs font-bold text-stone-800 mb-1.5 sm:mb-2">Leyenda · Kuala Lumpur</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-1 gap-1.5 text-[11px] sm:text-xs text-stone-600">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-amber-700 inline-block border border-white shadow-2xs shrink-0"></span>
+              <span class="truncate"><strong>Hotel:</strong> Pullman KLCC</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-rose-900 inline-block shrink-0"></span>
+              <span class="truncate"><strong>Día 1 (31 Ago):</strong> KLCC &amp; B. Bintang</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-slate-800 inline-block shrink-0"></span>
+              <span class="truncate"><strong>Día 2 (1 Sep):</strong> Batu &amp; Centro</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-emerald-900 inline-block shrink-0"></span>
+              <span class="truncate"><strong>Día 3 (2 Sep):</strong> Thean Hou &amp; Jardines</span>
+            </div>
+          </div>
+        `;
+      } else if (stageId === 'overview') {
+        legend.innerHTML = `
+          <h3 class="text-xs font-bold text-stone-800 mb-1.5 sm:mb-2">Etapas de la Luna de Miel</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-1 gap-x-3 gap-y-1 text-[11px] text-stone-600">
+            <div><strong class="text-rose-900">1-2.</strong> Granada → Málaga (28–30 Ago)</div>
+            <div><strong class="text-purple-950">3.</strong> Escala Doha (30–31 Ago)</div>
+            <div><strong class="text-amber-900">4.</strong> Kuala Lumpur · 3 noches</div>
+            <div><strong class="text-slate-800">5.</strong> Singapur · 2 noches</div>
+            <div class="col-span-2 sm:col-span-1"><strong class="text-emerald-900">6-7.</strong> Bali (Ubud 2N + Sanur 4N)</div>
+          </div>
+        `;
+      } else {
+        const stage = TRIP_STAGES.find((s) => s.id === stageId);
+        legend.innerHTML = `
+          <h3 class="text-xs font-bold text-stone-800 mb-0.5">${stage ? stage.title : 'Etapa'}</h3>
+          <p class="text-[11px] text-stone-600">${stage ? stage.dates : ''} · Pulsa "Mostrar info" para ver detalles.</p>
+        `;
+      }
+    }
+
+    function renderStagePanel(stageId) {
+      const stage = TRIP_STAGES.find((s) => s.id === stageId) || TRIP_STAGES[0];
+      const headerCard = document.getElementById('stageHeaderCard');
+      const bodyContent = document.getElementById('stageBodyContent');
+      document.getElementById('drawerStatusLabel').textContent = stage.tabLabel;
+
+      headerCard.innerHTML = `
+        <div class="p-3.5 sm:p-4 bg-gradient-to-r ${stage.accent} text-stone-50">
+          <div class="inline-block text-[10px] font-bold uppercase tracking-wider bg-white/15 px-2.5 py-0.5 rounded-full mb-1.5">
+            ${stage.badge}
+          </div>
+          <h2 class="text-base sm:text-lg font-extrabold leading-snug">${stage.title}</h2>
+          <p class="text-xs text-stone-200 mt-0.5">${stage.dates}</p>
+        </div>
+      `;
+
+      if (stageId === 'overview') {
+        bodyContent.innerHTML = `
+          <div class="p-3 rounded-2xl bg-stone-200/60 border border-stone-300 text-xs text-stone-800 space-y-1">
+            <div class="font-bold">⚠️ Recordatorio importante de reserva</div>
+            <p>La reserva internacional de vuelos figura pendiente de emisión con límite el <strong>jueves 31 de diciembre de 2026 a las 23:59 h</strong>. Conviene confirmarla con la agencia.</p>
+          </div>
+
+          <div class="space-y-2.5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-stone-400">Cronología completa</h3>
+
+            <div onclick="window.__selectStageFromPopup('spain')" class="p-3 rounded-2xl border border-stone-200 hover:border-stone-400 bg-white transition cursor-pointer">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-rose-900">Sáb 28 – Lun 30 Ago 2027</span>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-stone-100 text-stone-700 border border-stone-200">Granada → Málaga</span>
+              </div>
+              <p class="text-xs text-stone-600 mt-1">Boda de tarde en Granada, bajada en coche a Málaga, domingo libre y salida en vuelo QR156 el lunes 30 a las 16:05.</p>
+            </div>
+
+            <div onclick="window.__selectStageFromPopup('doha')" class="p-3 rounded-2xl border border-stone-200 hover:border-stone-400 bg-white transition cursor-pointer">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-stone-800">Escala Doha (DOH)</span>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-stone-100 text-stone-700 border border-stone-200">Qatar Airways</span>
+              </div>
+              <p class="text-xs text-stone-600 mt-1">Ida: llega lun 30 a las 23:55, escala 1h 55m y sale mar 31 a las 01:50 (llega a KUL 14:45). Vuelta: dom 12 sep escala de 3h 35m (04:45–08:20).</p>
+            </div>
+
+            <div onclick="window.__selectStageFromPopup('kl')" class="p-3 rounded-2xl border border-stone-200 hover:border-stone-400 bg-white transition cursor-pointer">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-amber-900">Mar 31 Ago – Vie 3 Sep (3 noches)</span>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-stone-100 text-stone-700 border border-stone-200">Kuala Lumpur</span>
+              </div>
+              <p class="text-xs text-stone-600 mt-1"><strong>Pullman Kuala Lumpur City Centre</strong> (AD). Check-in 31/08 desde 15:00 · Check-out 03/09 hasta 12:00. Itinerario con mapa de calor listo.</p>
+            </div>
+
+            <div onclick="window.__selectStageFromPopup('singapore')" class="p-3 rounded-2xl border border-stone-200 hover:border-stone-400 bg-white transition cursor-pointer">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-stone-800">Vie 3 – Dom 5 Sep (2 noches)</span>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-stone-100 text-stone-700 border border-stone-200">Singapur</span>
+              </div>
+              <p class="text-xs text-stone-600 mt-1"><strong>Carlton Hotel Singapore</strong> (AD). Check-in 03/09 desde 15:00 · Check-out 05/09 hasta 12:00. Itinerario pendiente de planificar.</p>
+            </div>
+
+            <div onclick="window.__selectStageFromPopup('ubud')" class="p-3 rounded-2xl border border-stone-200 hover:border-stone-400 bg-white transition cursor-pointer">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-emerald-900">Dom 5 – Mar 7 Sep (2 noches)</span>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-stone-100 text-stone-700 border border-stone-200">Ubud, Bali</span>
+              </div>
+              <p class="text-xs text-stone-600 mt-1"><strong>Kajane Mua</strong> · Villa 1 Habitación Piscina (AD). Check-in 05/09 (14:00–00:00) · Check-out 07/09 hasta 12:00.</p>
+            </div>
+
+            <div onclick="window.__selectStageFromPopup('sanur')" class="p-3 rounded-2xl border border-stone-200 hover:border-stone-400 bg-white transition cursor-pointer">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-stone-800">Mar 7 – Sáb 11 Sep (4 noches)</span>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-stone-100 text-stone-700 border border-stone-200">Sanur, Bali</span>
+              </div>
+              <p class="text-xs text-stone-600 mt-1"><strong>InterContinental Bali Sanur Resort</strong> · Villa 1 Habitación Piscina (AD). Check-in 07/09 desde 15:00 · Check-out 11/09 hasta 12:00.</p>
+            </div>
+
+            <div onclick="window.__selectStageFromPopup('doha')" class="p-3 rounded-2xl border border-stone-200 hover:border-stone-400 bg-white transition cursor-pointer">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-stone-800">Sáb 11 – Dom 12 Sep 2027</span>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-stone-200 text-stone-800">Regreso a Málaga</span>
+              </div>
+              <p class="text-xs text-stone-600 mt-1">Salida desde Denpasar (DPS) el dom 12 a las 00:35 · Escala en Doha (04:45–08:20) · Llegada a Málaga (AGP) a las 14:35.</p>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (stageId === 'kl') {
+        let html = `
+          <div class="p-3 rounded-2xl bg-stone-100 border border-stone-300 text-xs space-y-1">
+            <div class="font-bold text-stone-900">★ ${KL_HOTEL.name}</div>
+            <div class="text-stone-600">${KL_HOTEL.address}</div>
+            <div class="text-[11px] text-stone-700 pt-1">
+              <strong>Check-in:</strong> ${KL_HOTEL.checkIn} · <strong>Check-out:</strong> ${KL_HOTEL.checkOut}
+            </div>
+            <div class="text-[11px] text-stone-600 pt-0.5">${KL_HOTEL.board}</div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <span class="text-xs font-bold text-stone-700">Filtrar días en el mapa:</span>
+            <div class="flex items-center gap-1.5">
+              ${KL_DAYS.map((d) => {
+                const active = appState.selectedKlDays[d.id];
+                return `
+                  <button
+                    type="button"
+                    onclick="window.__toggleKlDay('${d.id}')"
+                    class="min-h-[32px] px-2.5 py-1 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                      active
+                        ? 'text-stone-50 shadow-2xs border-transparent'
+                        : 'bg-white text-stone-500 border-stone-300 hover:bg-stone-50'
+                    }"
+                    style="${active ? `background:${d.color};` : ''}"
+                  >
+                    ${d.shortBadge}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+
+        KL_DAYS.forEach((day) => {
+          const isVisible = appState.selectedKlDays[day.id];
+          html += `
+            <div class="rounded-2xl border border-stone-200 bg-white overflow-hidden ${isVisible ? '' : 'opacity-60'}">
+              <div class="p-3 bg-stone-100/80 border-b border-stone-200 flex items-center justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${day.color};"></span>
+                    <span class="text-xs font-extrabold text-stone-900">${day.label}</span>
+                  </div>
+                  <div class="text-[11px] font-semibold text-stone-600 mt-0.5">${day.zone} · ${day.focus}</div>
+                </div>
+                <button
+                  type="button"
+                  onclick="window.__focusKlDay('${day.id}')"
+                  class="min-h-[32px] px-2.5 py-1 rounded-xl text-[11px] font-bold border ${day.badgeClasses} bg-white hover:bg-stone-50 cursor-pointer shrink-0"
+                >
+                  Enfocar
+                </button>
+              </div>
+
+              <div class="p-3 space-y-3">
+                ${day.stops.map((stop) => `
+                  <div class="p-2.5 rounded-xl border border-stone-200/80 hover:border-stone-300 bg-white transition space-y-1.5">
+                    <div class="flex items-start justify-between gap-2">
+                      <button
+                        type="button"
+                        onclick="window.__focusKlStop([${stop.coords[0]}, ${stop.coords[1]}])"
+                        class="text-left group cursor-pointer"
+                      >
+                        <span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-[11px] font-extrabold text-stone-50 mr-1.5" style="background:${day.color};">${stop.code}</span>
+                        <span class="text-xs font-bold text-stone-900 group-hover:underline">${stop.name}</span>
+                      </button>
+                      <span class="text-[11px] font-medium text-stone-500 shrink-0">${stop.time}</span>
+                    </div>
+
+                    <p class="text-xs text-stone-600 leading-relaxed">${stop.summary}</p>
+
+                    <div class="p-2 rounded-xl bg-stone-100/90 border border-stone-200 text-[11px] text-stone-700">
+                      <strong>🎟️ Coste:</strong> ${stop.cost}
+                    </div>
+
+                    <div class="p-2 rounded-xl bg-stone-200/60 border border-stone-300/80 text-[11px] text-stone-800">
+                      <strong>✨ Ya que estáis por allí:</strong> ${stop.nearbyPlus}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        });
+
+        bodyContent.innerHTML = html;
+        return;
+      }
+
+      bodyContent.innerHTML = `
+        <div class="p-3.5 rounded-2xl bg-stone-100 border border-stone-200 text-xs text-stone-700 leading-relaxed">
+          ${stage.summary}
+        </div>
+        <div class="p-3.5 rounded-2xl border border-dashed border-stone-300 bg-white text-xs text-stone-600 space-y-1.5">
+          <div class="font-bold text-stone-800">📌 Itinerario en preparación</div>
+          <p>Esta etapa ya está integrada en la cronología y en el mapa global. Cuando queráis, la vamos detallando día a día igual que Kuala Lumpur.</p>
+        </div>
+      `;
+    }
+
+    function selectStage(stageId, options = {}) {
+      appState.activeStage = stageId;
+      if (options.collapseOnMobile && window.innerWidth < 1024) {
+        appState.drawerCollapsed = true;
+      } else if (stageId === 'overview' && window.innerWidth < 1024) {
+        appState.drawerCollapsed = false;
+      }
+      renderStageTabs();
+      renderStagePanel(stageId);
+      renderLegend(stageId);
+      applyDrawerState();
+      syncMapLayers();
+    }
+
+    window.__selectStageFromPopup = function (stageId) {
+      selectStage(stageId, { collapseOnMobile: stageId !== 'overview' });
+    };
+
+    window.__toggleKlDay = function (dayId) {
+      appState.selectedKlDays[dayId] = !appState.selectedKlDays[dayId];
+      const anySelected = Object.values(appState.selectedKlDays).some(Boolean);
+      if (!anySelected) {
+        appState.selectedKlDays[dayId] = true;
+      }
+      renderStagePanel('kl');
+      syncMapLayers();
+    };
+
+    window.__focusKlDay = function (dayId) {
+      appState.selectedKlDays[dayId] = true;
+      const day = KL_DAYS.find((d) => d.id === dayId);
+      // En móvil primero se baja la hoja y luego se centra el mapa con su tamaño final
+      if (window.innerWidth < 1024) {
+        setDrawerCollapsed(true);
+      }
+      renderStagePanel('kl');
+      syncMapLayers();
+      if (day) {
+        map.setView(day.focusCoords, day.focusZoom);
+      }
+    };
+
+    window.__focusKlStop = function (coords) {
+      if (window.innerWidth < 1024) {
+        setDrawerCollapsed(true);
+      }
+      map.setView(coords, 16);
+    };
+
+    // Toda la barra del panel es pulsable (y en escritorio, la barra plegada también)
+    document.getElementById('drawerBar').addEventListener('click', () => {
+      setDrawerCollapsed(!appState.drawerCollapsed);
+    });
+
+    document.getElementById('btnToggleMapStyle').addEventListener('click', (e) => {
+      if (appState.mapStyle === 'streets') {
+        appState.mapStyle = 'satellite';
+        map.removeLayer(esriStreets);
+        esriSatellite.addTo(map);
+        e.currentTarget.textContent = '🛰️ Satélite';
+      } else {
+        appState.mapStyle = 'streets';
+        map.removeLayer(esriSatellite);
+        esriStreets.addTo(map);
+        e.currentTarget.textContent = '🗺️ Calles';
+      }
+    });
+
+    document.getElementById('btnToggleHeat').addEventListener('click', (e) => {
+      appState.showHeat = !appState.showHeat;
+      e.currentTarget.textContent = appState.showHeat ? '🔥 Calor: ON' : '🔥 Calor: OFF';
+      if (appState.activeStage !== 'kl') {
+        selectStage('kl', { collapseOnMobile: false });
+      } else {
+        syncMapLayers();
+      }
+    });
+
+    document.getElementById('btnToggleRoutes').addEventListener('click', (e) => {
+      appState.showRoutes = !appState.showRoutes;
+      e.currentTarget.textContent = appState.showRoutes ? '🧭 Rutas: ON' : '🧭 Rutas: OFF';
+      if (appState.activeStage === 'kl') {
+        syncMapLayers();
+      }
+    });
+
+    document.getElementById('btnGlobalRoute').addEventListener('click', () => {
+      selectStage('overview', { collapseOnMobile: false });
+    });
+
+    window.addEventListener('load', () => {
+      buildGlobalLayer();
+      buildKlLayers();
+      selectStage('overview', { collapseOnMobile: false });
+      setTimeout(() => {
+        map.invalidateSize({ animate: false });
+        initKlHeatLayers();
+      }, 250);
+    });
+
+    window.addEventListener('resize', applyDrawerState);
+
+    window.addEventListener('orientationchange', () => {
+      setTimeout(applyDrawerState, 250);
+    });
+
+    // Cualquier cambio de tamaño del contenedor del mapa (animación del panel en
+    // escritorio, barra del navegador en móvil, rotación...) reajusta Leaflet.
+    if ('ResizeObserver' in window) {
+      let resizeFrame = null;
+      new ResizeObserver(() => {
+        cancelAnimationFrame(resizeFrame);
+        resizeFrame = requestAnimationFrame(() => {
+          map.invalidateSize({ animate: false });
+          if (appState.activeStage === 'kl') {
+            initKlHeatLayers();
+          }
+        });
+      }).observe(document.getElementById('mapSection'));
+    }
+  </script>
+</body>
+</html>
